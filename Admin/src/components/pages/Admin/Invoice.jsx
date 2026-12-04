@@ -1,6 +1,7 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../api';
 import { Printer, ArrowLeft, Sparkles, X, Mail, Calendar, CreditCard, User } from 'lucide-react';
 
 export default function Invoice() {
@@ -23,7 +24,7 @@ export default function Invoice() {
     const fetchInvoice = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(`http://localhost:5000/api/orders/${orderId}`);
+        const response = await API.get(`/api/orders/${orderId}`);
         setInvoice(response.data);
         setError(null);
       } catch (err) {
@@ -99,7 +100,7 @@ export default function Invoice() {
 
   return (
     <div className="min-h-screen bg-slate-900 py-10 px-4 md:py-16 md:px-8 flex flex-col items-center select-none print:bg-white print:py-0 print:px-0">
-      
+
       {/* Custom print styling */}
       <style>{`
         @media print {
@@ -145,7 +146,7 @@ export default function Invoice() {
 
       {/* Invoice Card Container */}
       <div className="print-card bg-white text-slate-800 max-w-3xl w-full rounded-3xl shadow-2xl overflow-hidden border border-slate-100 p-8 md:p-12 space-y-8 print:border-none print:shadow-none">
-        
+
         {/* Header (Company Logo and Title) */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-6 border-b border-slate-100 pb-8">
           <div className="space-y-2">
@@ -235,19 +236,21 @@ export default function Invoice() {
                   const itemPrice = Number(item.price) || 0;
                   const itemQuantity = Number(item.quantity) || 0;
                   const itemSubtotal = itemPrice * itemQuantity;
-                  
+
                   // Prepend backend URL if it's a relative path
-                  const imgSrc = item.image_url 
-                    ? (item.image_url.startsWith('http') ? item.image_url : `http://localhost:5000${item.image_url}`)
+                  const imgSrc = item.image_url
+                    ? (item.image_url.startsWith('http')
+                        ? item.image_url
+                        : `${import.meta.env.VITE_API_URL}${item.image_url}`)
                     : '/images/rocket.png';
 
                   return (
                     <tr key={index} className="align-middle">
                       <td className="py-3.5 pr-4">
-                        <img 
-                          src={imgSrc} 
-                          alt={item.product_name} 
-                          className="w-10 h-10 object-contain rounded-lg bg-slate-50 border border-slate-100 shrink-0" 
+                        <img
+                          src={imgSrc}
+                          alt={item.product_name}
+                          className="w-10 h-10 object-contain rounded-lg bg-slate-50 border border-slate-100 shrink-0"
                           onError={(e) => { e.target.src = '/images/rocket.png'; }}
                         />
                       </td>

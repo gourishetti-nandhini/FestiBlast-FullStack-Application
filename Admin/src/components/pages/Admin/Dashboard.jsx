@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import axios from 'axios';
+import API from "../api";
+
 import { 
   Package, 
   ShoppingCart, 
@@ -142,7 +143,7 @@ export default function Dashboard() {
   // Fetch products from backend
   const fetchProducts = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/products');
+      const response = await API.get('/api/products');
       const categoryMap = {
         1: 'Rockets',
         2: 'Fountains',
@@ -176,7 +177,7 @@ export default function Dashboard() {
   // Fetch orders from backend
   const fetchOrders = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/orders');
+      const response = await API.get('/api/orders');
       const formattedOrders = response.data.map(item => {
         const dateObj = new Date(item.order_date);
         const formattedDate = dateObj.toISOString().split('T')[0];
@@ -200,7 +201,7 @@ export default function Dashboard() {
   // Fetch customers from backend
   const fetchCustomers = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/customers');
+      const response = await API.get('/api/customers');;
       setCustomers(response.data);
     } catch (error) {
       console.error("Error fetching customers:", error);
@@ -211,7 +212,7 @@ export default function Dashboard() {
   // Fetch dashboard stats from backend
   const fetchDashboardStats = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/stats');
+      const response = await API.get('/api/stats');
       setStats(response.data);
     } catch (error) {
       console.error("Error fetching dashboard statistics:", error);
@@ -307,7 +308,7 @@ export default function Dashboard() {
     const totalAmount = posCart.reduce((sum, item) => sum + (item.quantity * item.price), 0);
 
     try {
-      const response = await axios.post('http://localhost:5000/api/orders/pos', {
+      const response = await API.post('/api/orders/pos', data, {
         customerId: parseInt(selectedCustomerId),
         items,
         totalAmount,
@@ -502,7 +503,7 @@ export default function Dashboard() {
     try {
       if (editingProduct) {
         // Edit mode
-        await axios.put(`http://localhost:5000/api/products/${editingProduct.id}`, backendData);
+       await API.put(`/api/products/${editingProduct.id}`, data);
         
         // Log activity
         const log = {
@@ -516,7 +517,7 @@ export default function Dashboard() {
         triggerToast(`Product '${productForm.name}' successfully updated!`);
       } else {
         // Add mode
-        await axios.post('http://localhost:5000/api/products', backendData);
+        await API.post('/api/products', backendData);
         
         // Log activity
         const log = {
@@ -546,7 +547,7 @@ export default function Dashboard() {
       message: `Are you sure you want to permanently delete '${name}' from your inventory? This action cannot be undone.`,
       onConfirm: async () => {
         try {
-          await axios.delete(`http://localhost:5000/api/products/${id}`);
+          await API.delete(`/api/products/${id}`);
           
           // Log activity
           // eslint-disable-next-line react-hooks/purity
@@ -573,7 +574,7 @@ export default function Dashboard() {
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
     try {
       const dbId = typeof orderId === 'string' ? orderId.replace('ORD-', '') : orderId;
-      await axios.put(`http://localhost:5000/api/orders/${dbId}`, { status: newStatus });
+      await API.put(`/api/orders/${dbId}`, { status: newStatus });
       setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
       
       // eslint-disable-next-line react-hooks/purity
